@@ -6,3 +6,9 @@
 
 #[path = "util/anymap.rs"]
 pub mod anymap;
+
+#[path = "util/event.rs"]
+pub mod event;
+
+#[path = "util/jokes.rs"]
+pub mod jokes;
