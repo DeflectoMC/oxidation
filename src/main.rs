@@ -6,6 +6,7 @@
 
 use std::env;
 use oxidation::jokes;
+use oxidation::event::{Event, EventBus, Listener};
 
 fn main() {
     println!("hello world from Oxidation Text Editor");
@@ -13,4 +14,11 @@ fn main() {
     if args.contains(&String::from("--marquaad")) {
         jokes::summon_marquaad();
     }
+    let l: Listener = |event| {
+        event.cancel();
+        println!("listener: event id: {}", event.event_id());
+    };
+    let mut bus = EventBus::new();
+    bus.listen(l);
+    bus.call(&mut Event::new("test"));
 }
