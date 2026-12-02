@@ -5,16 +5,20 @@
  */
 
 use crate::anymap::AnyMap;
+use std::{collections::HashMap, sync::{LazyLock, Mutex, MutexGuard}};
 
 pub struct Event {
     pub data: AnyMap,
     id: String
 }
+#[derive(Default)]
 pub struct EventBus {
     listeners: Vec<Listener>,
 }
 pub type Listener = fn(&mut Event);
-pub struct EventBusMap {}
+pub struct EventBusMap {
+    buses: HashMap<String, EventBus>,
+}
 
 
 impl Event {
@@ -37,14 +41,54 @@ impl Event {
         self.data.set("cancel", true);
     }
 }
-impl EventBusMap {} //todo
+
+pub static BUS: LazyLock<Mutex<EventBusMap>> = LazyLock::new(|| Mutex::new(EventBusMap::new()));
+
+pub fn bus() -> MutexGuard<'static, EventBusMap> {
+    BUS.lock().unwrap()
+}
+
+impl EventBusMap {
+    pub fn new() -> EventBusMap {
+        EventBusMap {
+            buses: HashMap::new(),
+        }
+    }
+    pub fn call(&self, event: &mut Event) {
+        if let Some(bus) = self.buses.get(&event.id) {
+            bus.call(event);
+        }
+    }
+    pub fn listen(&mut self, id: impl Into<String>, listener: Listener) {
+        self.buses.entry(id.into()).or_default().listen(listener);
+    }
+    pub fn unlisten(&mut self, id: impl AsRef<String>) {
+        if let Some(bus) = self.buses.get_mut(id.as_ref()) {
+            bus.unlisten();
+            if bus.size() <= 0 {
+                self.buses.remove(id.as_ref());
+            }
+        }
+    }
+    pub fn size(&self) -> usize {
+        self.buses.len()
+    }
+
+    pub fn clear(&mut self, id: impl AsRef<String>) {
+        self.buses.remove(id.as_ref());
+    }
+
+    pub fn clear_all(&mut self) {
+        self.buses.clear();
+    }
+}
 impl EventBus {
     pub fn new() -> EventBus {
         EventBus {
             listeners: Vec::new(),
         }
     }
-    pub fn call(&mut self, event: &mut Event) {
+    pub fn call(&self, event: &mut Event) {
         for listener in self.listeners.iter() {
             listener(event);
             if event.is_cancelled() {

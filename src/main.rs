@@ -6,7 +6,7 @@
 
 use std::env;
 use oxidation::jokes;
-use oxidation::event::{Event, EventBus, Listener};
+use oxidation::event::{bus, Event, Listener};
 
 fn main() {
     println!("hello world from Oxidation Text Editor");
@@ -18,7 +18,6 @@ fn main() {
         event.cancel();
         println!("listener: event id: {}", event.event_id());
     };
-    let mut bus = EventBus::new();
-    bus.listen(l);
-    bus.call(&mut Event::new("test"));
+    bus().listen("test", l);
+    bus().call(&mut Event::new("test"));
 }
