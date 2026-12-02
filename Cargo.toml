@@ -1,8 +1,14 @@
+#Project: Oxidation Text Editor
+#Copyright © DeflectoMC and Contributors 2026
+#SPDX-License-Identifier: GPL-3.0-only
+#Source: https://github.com/DeflectoMC/oxidation
+
 [package]
 name = "oxidation"
 version = "0.1.0"
 edition = "2024"
 authors = ["DeflectoMC", "Contributors"]
 license = "GPL-3.0-only"
+repository = "https://github.com/DeflectoMC/oxidation"
 
 [dependencies]
