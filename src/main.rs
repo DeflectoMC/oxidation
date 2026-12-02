@@ -16,8 +16,8 @@ fn main() {
     }
     let l: Listener = |event| {
         event.cancel();
-        println!("listener: event id: {}", event.event_id());
+        println!("listener: event: {:#?}", event);
     };
     bus().listen("test", l);
-    bus().call(&mut Event::new("test"));
+    bus().call(&mut Event::new("test").set("test", "hi"));
 }

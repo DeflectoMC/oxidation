@@ -5,11 +5,12 @@
  */
 
 use crate::anymap::AnyMap;
-use std::{collections::HashMap, sync::{LazyLock, Mutex, MutexGuard}};
+use std::{any::Any, collections::HashMap, sync::{LazyLock, Mutex, MutexGuard}};
 
+#[derive(Debug)]
 pub struct Event {
+    id: String,
     pub data: AnyMap,
-    id: String
 }
 #[derive(Default)]
 pub struct EventBus {
@@ -30,6 +31,10 @@ impl Event {
     }
     pub fn event_id(&self) -> &String {
         &self.id
+    }
+    pub fn set<T: Any>(&mut self, key: impl Into<String>, value: T) -> &mut Self {
+        self.data.set(key, value);
+        self
     }
     pub fn is_cancelled(&self) -> bool {
         if let Some(cancelled) = self.data.get::<bool>("cancel") {

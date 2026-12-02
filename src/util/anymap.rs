@@ -7,6 +7,7 @@
 use std::any::Any;
 use std::collections::HashMap;
 
+#[derive(Debug)]
 pub struct AnyMap {
     data: HashMap<String, Box<dyn Any>>,
 }
