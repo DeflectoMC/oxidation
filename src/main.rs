@@ -7,6 +7,8 @@
 use oxidation::event::{Event, Listener, bus};
 use oxidation::jokes;
 use std::env;
+use oxidation::event::{bus, Event, Listener};
+use oxidation::input_parser;
 
 fn main() {
     println!("hello world from Oxidation Text Editor");
@@ -20,4 +22,12 @@ fn main() {
     };
     bus().listen("test", l);
     bus().call(&mut Event::new("test").set("test", "hi"));
+
+    // Expected output from simulating the parser
+    //
+    // up arrow
+    // down arrow
+    // A
+    // B
+    input_parser::simulate_parsing();
 }

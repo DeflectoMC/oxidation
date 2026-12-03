@@ -15,3 +15,6 @@ pub mod jokes;
 
 #[path = "fileio/fileio.rs"]
 pub mod fileio;
+
+#[path = "parser/input_parser.rs"]
+pub mod input_parser;
