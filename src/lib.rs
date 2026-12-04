@@ -12,3 +12,6 @@ pub mod event;
 
 #[path = "util/jokes.rs"]
 pub mod jokes;
+
+#[path = "fileio/fileio.rs"]
+pub mod fileio;

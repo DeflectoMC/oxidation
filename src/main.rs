@@ -8,7 +8,8 @@ use std::env;
 use oxidation::jokes;
 use oxidation::event::{bus, Event, Listener};
 
-fn main() {
+fn main() 
+{
     println!("hello world from Oxidation Text Editor");
     let args: Vec<String> = env::args().collect();
     if args.contains(&String::from("--marquaad")) {
