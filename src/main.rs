@@ -8,7 +8,7 @@ use oxidation::event::{Event, Listener, bus};
 use oxidation::jokes;
 use std::env;
 use oxidation::event::{bus, Event, Listener};
-use oxidation::input_parser;
+mod input;
 
 fn main() {
     println!("hello world from Oxidation Text Editor");
@@ -29,5 +29,5 @@ fn main() {
     // down arrow
     // A
     // B
-    input_parser::simulate_parsing();
+    input::simulate_parsing();
 }

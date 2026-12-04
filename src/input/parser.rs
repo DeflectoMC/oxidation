@@ -8,7 +8,7 @@
 * 4. Implement read
 * 5. Migt need poll or epoll for timed reads. Consider mio for os compatibility
 */ 
-enum Key {
+pub enum Key {
     Char(char),
     UpArrow,
     DownArrow,
