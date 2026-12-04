@@ -17,3 +17,4 @@ pub mod jokes;
 pub mod fileio;
 
 pub mod input;
+pub mod terminal;

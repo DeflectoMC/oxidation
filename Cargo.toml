@@ -13,3 +13,4 @@ repository = "https://github.com/DeflectoMC/oxidation"
 
 [dependencies]
 mio = { version = "1.2.5", features = ["os-poll", "os-ext"] }
+termios = { version = "0.3.3" }

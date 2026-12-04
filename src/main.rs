@@ -5,9 +5,13 @@
  */
 
 use oxidation::event::{Event, Listener, bus};
+use std::env;
+use std::io::Stdin;
+use std::os::fd::AsRawFd;
 use oxidation::jokes;
 use std::env;
 use oxidation::event::{bus, Event, Listener};
+mod terminal;
 mod input;
 
 fn main() {
@@ -22,6 +26,10 @@ fn main() {
     };
     bus().listen("test", l);
     bus().call(&mut Event::new("test").set("test", "hi"));
+
+    println!("entering cooked mode");
+    let stdin = std::io::stdin();
+    let _cooked_guard = terminal::RawMode::enable(stdin.as_raw_fd()).unwrap();
 
     // Expected output from simulating the parser
     //
