@@ -31,7 +31,7 @@ fn main() {
 
     let stdin = std::io::stdin();
 
-    println!("entering cooked mode: press ctrl-c to exit");
+    println!("entering raw mode: press ctrl-c to exit");
     let _cooked_guard = terminal::RawMode::enable(stdin.as_raw_fd()).unwrap();
     let reader = input::Reader::new(stdin);
     let streamer = input::Streamer::new(reader);

@@ -12,7 +12,7 @@ impl RawMode {
         let orig = Termios::from_fd(fd)?;
         let mut raw: Termios = orig;
 
-        // enable cooked mode!
+        // enable raw mode!
         cfmakeraw(&mut raw);
         tcsetattr(fd, TCSAFLUSH, &raw)?;
 
@@ -22,7 +22,7 @@ impl RawMode {
 
 impl Drop for RawMode {
     // automatically runs drop when RawMode goes out of scope
-    // drop cooked mode and go to canonical mode
+    // drop raw mode and go to canonical mode
     fn drop(&mut self) {
         let _ = tcsetattr(self.fd, TCSAFLUSH, &self.orig);
     }
