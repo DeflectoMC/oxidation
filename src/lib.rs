@@ -15,3 +15,6 @@ pub mod jokes;
 
 #[path = "fileio/fileio.rs"]
 pub mod fileio;
+
+pub mod input;
+pub mod terminal;
