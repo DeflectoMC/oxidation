@@ -2,11 +2,9 @@
 * This is currently a work in progress. See todos for work remaining.
 *
 * TODO: Remaining work I can think of right now...
-* 1. Create InputParser, #parse_input(b: u8) -> Option<Key>
-* 2. Create InputStream, Impl Iterator Item<Key>
-* 3. Implement termios RawMode RAII guard
-* 4. Implement read
-* 5. Migt need poll or epoll for timed reads. Consider mio for os compatibility
+* 1. add tests
+* 2. parse other CSIs
+* 3. parse control keys
 */ 
 pub struct Parser { state: State }
 
@@ -21,6 +19,9 @@ impl Parser {
         maybe_key
     }
 
+    pub fn incomplete(&self) -> bool {
+        self.state != State::Ground && self.state != State::Exit
+    }
 }
 
 // compiler warnings about new without default,
@@ -32,8 +33,11 @@ impl Default for Parser {
 }
 
 /**
-* This state machine transitions was inspired by Paul Williams's
+* This state machine was inspired by Paul Williams's
 * DEC/ANSI compatible parser https://vt100.net/emu/dec_ansi_parser
+*
+* control sequence reference
+* https://sources.debian.org/data/main/x/xterm/312-2/ctlseqs.txt
 */
 fn step(s: State, b: Option<u8>) -> (State, Option<Key>) {
     match (s, b) {
@@ -70,54 +74,4 @@ enum State {
     Escape,
     Csi,
     Exit,
-}
-
-
-/**
-* This is a temporary function for testing the parser's state machine
-* transitions. It uses hardcoded inputs so the output is always deterministic.
-*
-* Expected print statements:
-* 1. up arrow
-* 2. down arrow
-* 3. A
-* 4. B
-*
-* The state machine works by looking at the current state and input byte
-* and makes a decision on the appropriate next state. See #step for
-* more details. When enough information is for a full keypress is
-* determined, step optionally returns a Key enum.
-*/
-pub fn simulate_parsing() {
-    let inputs = [
-        0x1B, 0x5B, 0x41, // up arrow
-        0x1B, 0x5B, 0x42, // down arrow
-        0x41, // A
-        0x42, // B
-        0x03, // ctrl-c => should exit
-        0x43, // C is unreachabel
-    ];
-
-    let mut state = State::Ground;
-    let mut i = 0;
-
-    while state != State::Exit {
-        let b: u8 = inputs[i];
-
-        let (next_state, key) = step(state, Some(b));
-
-        state = next_state;
-        i += 1;
-
-        match key {
-            Some(Key::CtrlC) => { state = State::Exit },
-            Some(Key::UpArrow) => println!("up arrow"),
-            Some(Key::DownArrow) => println!("down arrow"),
-            Some(Key::RightArrow) => println!("right arrow"),
-            Some(Key::LeftArrow) => println!("left arrow"),
-            Some(Key::Char(c)) => println!("{}", c),
-            Some(Key::Esc) => println!("escape"),
-            None => continue,
-        }
-    }
 }

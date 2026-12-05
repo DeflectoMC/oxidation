@@ -9,7 +9,7 @@ pub struct Reader<R: Read + AsRawFd> {
     token: Token,
 }
 
-trait Pollable {
+pub trait Pollable {
     fn poll(&mut self, buf: &mut [u8], timeout: Option<Duration>) -> Result<usize, Box<dyn error::Error>>;
 }
 

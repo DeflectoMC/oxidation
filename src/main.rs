@@ -6,11 +6,13 @@
 
 use oxidation::event::{Event, Listener, bus};
 use std::env;
-use std::io::Stdin;
 use std::os::fd::AsRawFd;
 use oxidation::jokes;
 use std::env;
 use oxidation::event::{bus, Event, Listener};
+
+use crate::input::Key;
+
 mod terminal;
 mod input;
 
@@ -27,15 +29,23 @@ fn main() {
     bus().listen("test", l);
     bus().call(&mut Event::new("test").set("test", "hi"));
 
-    println!("entering cooked mode");
     let stdin = std::io::stdin();
-    let _cooked_guard = terminal::RawMode::enable(stdin.as_raw_fd()).unwrap();
 
-    // Expected output from simulating the parser
-    //
-    // up arrow
-    // down arrow
-    // A
-    // B
-    input::simulate_parsing();
+    println!("entering cooked mode: press ctrl-c to exit");
+    let _cooked_guard = terminal::RawMode::enable(stdin.as_raw_fd()).unwrap();
+    let reader = input::Reader::new(stdin);
+    let streamer = input::Streamer::new(reader);
+
+
+    for key in streamer {
+        match key {
+            Key::Char(c) => println!("{}\r", c),
+            Key::Esc => println!("ESC\r"),
+            Key::UpArrow => println!("UP\r"),
+            Key::DownArrow => println!("DOWN\r"),
+            Key::RightArrow => println!("RIGHT\r"),
+            Key::LeftArrow => println!("LEFT\r"),
+            Key::CtrlC => break,
+        }
+    }
 }
