@@ -5,7 +5,11 @@
  */
 
 use crate::anymap::AnyMap;
-use std::{any::Any, collections::HashMap, sync::{LazyLock, Mutex, MutexGuard}};
+use std::{
+    any::Any,
+    collections::HashMap,
+    sync::{LazyLock, Mutex, MutexGuard},
+};
 
 #[derive(Debug)]
 pub struct Event {
@@ -20,7 +24,6 @@ pub type Listener = fn(&mut Event);
 pub struct EventBusMap {
     buses: HashMap<String, EventBus>,
 }
-
 
 impl Event {
     pub fn new(id: impl Into<String>) -> Event {
@@ -38,7 +41,7 @@ impl Event {
     }
     pub fn is_cancelled(&self) -> bool {
         if let Some(cancelled) = self.data.get::<bool>("cancel") {
-            return *cancelled
+            return *cancelled;
         }
         false
     }
@@ -97,7 +100,7 @@ impl EventBus {
         for listener in self.listeners.iter() {
             listener(event);
             if event.is_cancelled() {
-                break
+                break;
             }
         }
     }

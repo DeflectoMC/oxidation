@@ -4,9 +4,9 @@
  * Source: https://github.com/DeflectoMC/oxidation
  */
 
-use std::env;
+use oxidation::event::{Event, Listener, bus};
 use oxidation::jokes;
-use oxidation::event::{bus, Event, Listener};
+use std::env;
 
 fn main() {
     println!("hello world from Oxidation Text Editor");
