@@ -24,7 +24,7 @@ pub fn read_file(file_path: &String) -> Result<FileData, io::Error> {
 }
 
 pub fn save_to_file(file_data: &FileData) -> Result<(), io::Error> {
-    let file = File::create(file_data.file_path)?;
+    let file = File::create(&file_data.file_path)?;
     let mut writer = BufWriter::new(file);
 
     for line in &file_data.lines {

@@ -44,11 +44,11 @@ impl<R: Read + AsRawFd> Iterator for Streamer<R> {
                 // timed out waiting for additional inputs after parsing escape/csi inputs
                 (0, Some(_)) => {
                     return self.parser.parse(None);
-                },
+                }
                 // new input bytes read, fill inputs buffer to be parsed later
                 (n, _) => {
                     self.inputs.extend(&self.buf[..n]);
-                },
+                }
             }
         }
     }

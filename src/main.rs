@@ -5,16 +5,14 @@
  */
 
 use oxidation::event::{Event, Listener, bus};
-use std::env;
-use std::os::fd::AsRawFd;
 use oxidation::jokes;
 use std::env;
-use oxidation::event::{bus, Event, Listener};
+use std::os::fd::AsRawFd;
 
 use crate::input::Key;
 
-mod terminal;
 mod input;
+mod terminal;
 
 fn main() {
     println!("hello world from Oxidation Text Editor");
@@ -35,7 +33,6 @@ fn main() {
     let _cooked_guard = terminal::RawMode::enable(stdin.as_raw_fd()).unwrap();
     let reader = input::Reader::new(stdin);
     let streamer = input::Streamer::new(reader);
-
 
     for key in streamer {
         match key {

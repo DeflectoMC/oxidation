@@ -1,16 +1,20 @@
 /**
-* This is currently a work in progress. See todos for work remaining.
-*
-* TODO: Remaining work I can think of right now...
-* 1. add tests
-* 2. parse other CSIs
-* 3. parse control keys
-*/ 
-pub struct Parser { state: State }
+ * This is currently a work in progress. See todos for work remaining.
+ *
+ * TODO: Remaining work I can think of right now...
+ * 1. add tests
+ * 2. parse other CSIs
+ * 3. parse control keys
+ */
+pub struct Parser {
+    state: State,
+}
 
 impl Parser {
     pub fn new() -> Self {
-        Self { state: State::Ground }
+        Self {
+            state: State::Ground,
+        }
     }
 
     pub fn parse(&mut self, b: Option<u8>) -> Option<Key> {
@@ -33,12 +37,12 @@ impl Default for Parser {
 }
 
 /**
-* This state machine was inspired by Paul Williams's
-* DEC/ANSI compatible parser https://vt100.net/emu/dec_ansi_parser
-*
-* control sequence reference
-* https://sources.debian.org/data/main/x/xterm/312-2/ctlseqs.txt
-*/
+ * This state machine was inspired by Paul Williams's
+ * DEC/ANSI compatible parser https://vt100.net/emu/dec_ansi_parser
+ *
+ * control sequence reference
+ * https://sources.debian.org/data/main/x/xterm/312-2/ctlseqs.txt
+ */
 fn step(s: State, b: Option<u8>) -> (State, Option<Key>) {
     match (s, b) {
         (State::Ground, Some(ESC)) => (State::Escape, None),
