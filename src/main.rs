@@ -5,7 +5,7 @@
  */
 
 use oxidation::event::{Event, Listener, bus};
-use oxidation::jokes;
+use oxidation::{GapBuffer, jokes};
 use std::env;
 use std::os::fd::AsRawFd;
 
@@ -26,6 +26,23 @@ fn main() {
     };
     bus().listen("test", l);
     bus().call(&mut Event::new("test").set("test", "hi"));
+
+    // GapBuffer example
+    let mut buf = GapBuffer::with_capacity(15);
+    for i in 0..10 {
+        buf.insert(i as usize, char::from_digit(i, 10).expect("digit"));
+    }
+    buf.print(); // 0123456789
+    buf.insert(5, 'A');
+    buf.print(); // 01234A56789
+    buf.insert(7, 'B');
+    buf.print(); // 01234A5B6789
+
+    // force resize by going outside boundaries
+    for i in 0..10 {
+        buf.insert(i as usize, char::from_digit(i, 10).expect("digit"));
+    }
+    buf.print(); // 012345678901234A5B6789
 
     let stdin = std::io::stdin();
 

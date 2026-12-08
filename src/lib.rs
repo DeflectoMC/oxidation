@@ -18,3 +18,6 @@ pub mod fileio;
 
 pub mod input;
 pub mod terminal;
+pub mod gap_buffer;
+
+pub use gap_buffer::GapBuffer;
