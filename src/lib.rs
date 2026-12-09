@@ -16,8 +16,14 @@ pub mod jokes;
 #[path = "fileio/fileio.rs"]
 pub mod fileio;
 
-pub mod input;
-pub mod terminal;
+pub mod bus;
+pub mod cursor;
 pub mod gap_buffer;
+pub mod input;
+pub mod render;
+pub mod terminal;
 
+pub use bus::{Bus, Command, CommandKind, bus_v2};
+pub use cursor::{Cursor};
 pub use gap_buffer::GapBuffer;
+pub use render::{Renderer};

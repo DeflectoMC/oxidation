@@ -5,9 +5,10 @@
  */
 
 use oxidation::event::{Event, Listener, bus};
-use oxidation::{GapBuffer, jokes};
+use oxidation::{Command, CommandKind, Cursor, GapBuffer, Renderer, bus_v2, jokes};
 use std::env;
 use std::os::fd::AsRawFd;
+use std::sync::{Arc, Mutex};
 
 use crate::input::Key;
 
@@ -44,6 +45,22 @@ fn main() {
     }
     buf.print(); // 012345678901234A5B6789
 
+    // bus v2 example
+    let mut bus_v2 = bus_v2();
+
+    // register cursor method (stateful)
+    let c = Cursor::default();
+    let c = Arc::new(Mutex::new(c));
+    // use id for unsubscription (not implemented yet)
+    let _cursor_unsub_id =
+    bus_v2.subscribe_method(CommandKind::MoveCursor, c.clone(), Cursor::on_change);
+
+    // register render function (stateless)
+    // currently 1 render event emitted in Cursor#on_change
+    let r = Renderer::new(c);
+    let r = Arc::new(Mutex::new(r));
+    let _render_unsub_id = bus_v2.subscribe_method(CommandKind::Render, r, Renderer::render);
+
     let stdin = std::io::stdin();
 
     println!("entering raw mode: press ctrl-c to exit");
@@ -55,10 +72,10 @@ fn main() {
         match key {
             Key::Char(c) => println!("{}\r", c),
             Key::Esc => println!("ESC\r"),
-            Key::UpArrow => println!("UP\r"),
-            Key::DownArrow => println!("DOWN\r"),
-            Key::RightArrow => println!("RIGHT\r"),
-            Key::LeftArrow => println!("LEFT\r"),
+            Key::UpArrow => bus_v2.emit(&Command::MoveCursor(-1, 0)),
+            Key::DownArrow => bus_v2.emit(&Command::MoveCursor(1, 0)),
+            Key::RightArrow => bus_v2.emit(&Command::MoveCursor(0, 1)),
+            Key::LeftArrow => bus_v2.emit(&Command::MoveCursor(0, -1)),
             Key::CtrlC => break,
         }
     }
