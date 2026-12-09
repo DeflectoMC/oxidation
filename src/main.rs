@@ -55,11 +55,17 @@ fn main() {
     let _cursor_unsub_id =
     bus_v2.subscribe_method(CommandKind::MoveCursor, c.clone(), Cursor::on_change);
 
-    // register render function (stateless)
+    // register render function (stateful)
     // currently 1 render event emitted in Cursor#on_change
     let r = Renderer::new(c);
     let r = Arc::new(Mutex::new(r));
     let _render_unsub_id = bus_v2.subscribe_method(CommandKind::Render, r, Renderer::render);
+
+    // register input char logger (stateless)
+    bus_v2.subscribe(CommandKind::InsertChar, Box::new(|c| match c {
+        Command::InsertChar(c) => println!("{}\r", c),
+        _ => (),
+    }));
 
     let stdin = std::io::stdin();
 
@@ -70,8 +76,8 @@ fn main() {
 
     for key in streamer {
         match key {
-            Key::Char(c) => println!("{}\r", c),
             Key::Esc => println!("ESC\r"),
+            Key::Char(c) => bus_v2.emit(&Command::InsertChar(c)),
             Key::UpArrow => bus_v2.emit(&Command::MoveCursor(-1, 0)),
             Key::DownArrow => bus_v2.emit(&Command::MoveCursor(1, 0)),
             Key::RightArrow => bus_v2.emit(&Command::MoveCursor(0, 1)),
